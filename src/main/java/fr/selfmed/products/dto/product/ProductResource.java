@@ -17,11 +17,11 @@ public class ProductResource {
 
 	private String reference;
 
-	private LocalDateTime createdAt;
+	private String createdAt;
 
 	private BigDecimal priceHtt;
 
-	private BigDecimal price;
+	private BigDecimal priceTtc;
 
 	private Float vat;
 

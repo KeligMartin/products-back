@@ -7,8 +7,9 @@ import fr.selfmed.products.persistence.repositories.UserRepository;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.stereotype.Service;
 
-
+@Service
 public class AuthService {
 	private final UserRepository userRepository;
 
@@ -44,6 +45,11 @@ public class AuthService {
 		);
 
 		return userRepository.findByEmail(input.getEmail())
+				.orElseThrow();
+	}
+
+	public User findByEmail(String email) {
+		return userRepository.findByEmail(email)
 				.orElseThrow();
 	}
 }

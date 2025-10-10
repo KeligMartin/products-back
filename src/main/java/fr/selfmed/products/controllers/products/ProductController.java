@@ -33,9 +33,9 @@ public class ProductController {
 	}
 
 	@PostMapping
-	public ResponseEntity<?> create(@RequestBody @Valid ProductRequest product) {
+	public ResponseEntity<Boolean> create(@RequestBody @Valid ProductRequest product) {
 		this.productService.create(product);
-		return new ResponseEntity<>(HttpStatus.CREATED);
+		return new ResponseEntity<>(true, HttpStatus.CREATED);
 	}
 
 	// TODO remplacer par un patch
@@ -48,13 +48,13 @@ public class ProductController {
 	@PutMapping("/{productId}")
 	public ResponseEntity<?> update(@PathVariable String productId, @RequestBody @Valid ProductRequest product) {
 		this.productService.update(productId, product);
-		return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+		return new ResponseEntity<>(true, HttpStatus.OK);
 	}
 
 	@DeleteMapping("/{productId}")
 	public ResponseEntity<?> delete(@PathVariable String productId) {
 		this.productService.delete(productId);
-		return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+		return new ResponseEntity<>(true, HttpStatus.OK);
 	}
 
 }

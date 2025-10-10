@@ -1,4 +1,4 @@
-package fr.selfmed.products.services.auth;
+package fr.selfmed.products.security;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -18,13 +18,13 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 import java.io.IOException;
 
 @Component
-public class JwtAuthFilter extends OncePerRequestFilter {
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
 	private final HandlerExceptionResolver handlerExceptionResolver;
 
 	private final JwtService jwtService;
 	private final UserDetailsService userDetailsService;
 
-	public JwtAuthFilter(
+	public JwtAuthenticationFilter(
 			JwtService jwtService,
 			UserDetailsService userDetailsService,
 			HandlerExceptionResolver handlerExceptionResolver
@@ -62,12 +62,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 							null,
 							userDetails.getAuthorities()
 					);
-
 					authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 					SecurityContextHolder.getContext().setAuthentication(authToken);
 				}
 			}
-
 			filterChain.doFilter(request, response);
 		} catch (Exception exception) {
 			handlerExceptionResolver.resolveException(request, response, null, exception);

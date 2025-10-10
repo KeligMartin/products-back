@@ -7,23 +7,18 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 @Data
 public class ProductRequest {
 
-	@Size(max = 10)
+	@Size(max = 20)
 	private String name;
 
-	@Size(max = 10)
-	@Reference()
+	@Reference
 	private String reference;
 
 	@PositiveOrZero
 	private BigDecimal priceHtt;
-
-	@PositiveOrZero
-	private BigDecimal price;
 
 	@PositiveOrZero
 	private Float vat;

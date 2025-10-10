@@ -1,9 +1,10 @@
-package fr.selfmed.products.config;
+package fr.selfmed.products.security;
 
-import fr.selfmed.products.services.auth.JwtAuthFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -18,12 +19,12 @@ import java.util.List;
 
 @Configuration
 @EnableWebSecurity
-public class SecurityConfig {
+public class AuthConfiguration {
 	private final AuthenticationProvider authenticationProvider;
-	private final JwtAuthFilter jwtAuthenticationFilter;
+	private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-	public SecurityConfig(
-			JwtAuthFilter jwtAuthenticationFilter,
+	public AuthConfiguration(
+			JwtAuthenticationFilter jwtAuthenticationFilter,
 			AuthenticationProvider authenticationProvider
 	) {
 		this.authenticationProvider = authenticationProvider;
@@ -34,7 +35,9 @@ public class SecurityConfig {
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		http
 				.csrf(AbstractHttpConfigurer::disable)
+				.cors(Customizer.withDefaults()) // important
 				.authorizeHttpRequests(auth -> auth
+						.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll() // ← obligatoire
 						.requestMatchers("/auth/**").permitAll()
 						.anyRequest().authenticated()
 				)
@@ -43,7 +46,6 @@ public class SecurityConfig {
 				)
 				.authenticationProvider(authenticationProvider)
 				.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
-
 		return http.build();
 	}
 
@@ -51,8 +53,8 @@ public class SecurityConfig {
 	CorsConfigurationSource corsConfigurationSource() {
 		CorsConfiguration configuration = new CorsConfiguration();
 
-		configuration.setAllowedOrigins(List.of("http://localhost:8080"));
-		configuration.setAllowedMethods(List.of("GET","POST"));
+		configuration.setAllowedOrigins(List.of("http://localhost:5173"));
+		configuration.setAllowedMethods(List.of("OPTIONS","GET","POST", "DELETE", "PUT"));
 		configuration.setAllowedHeaders(List.of("Authorization","Content-Type"));
 
 		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

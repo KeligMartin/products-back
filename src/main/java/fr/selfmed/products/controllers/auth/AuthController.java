@@ -4,13 +4,12 @@ import fr.selfmed.products.dto.auth.LoginDto;
 import fr.selfmed.products.dto.auth.LoginResponse;
 import fr.selfmed.products.dto.auth.RegisterDto;
 import fr.selfmed.products.persistence.models.User;
+import fr.selfmed.products.security.JwtService;
 import fr.selfmed.products.services.auth.AuthService;
-import fr.selfmed.products.services.auth.JwtService;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RequestMapping("/auth")
 @RestController
@@ -41,5 +40,25 @@ public class AuthController {
 				.expiresIn(jwtService.getExpirationTime()).build();
 
 		return ResponseEntity.ok(loginResponse);
+	}
+
+	@GetMapping("/me")
+	public ResponseEntity<User> getCurrentUser(HttpServletRequest request) {
+
+		String authHeader = request.getHeader("Authorization");
+		if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		}
+
+		String token = authHeader.substring(7);
+		String userEmail = jwtService.extractUsername(token);
+
+		User user = authenticationService.findByEmail(userEmail);
+
+		if (user == null) {
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+		}
+
+		return ResponseEntity.ok(user);
 	}
 }

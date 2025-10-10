@@ -11,6 +11,7 @@ import fr.selfmed.products.services.ProductService;
 import fr.selfmed.products.services.external.ProductServiceExternal;
 import org.apache.commons.lang3.ObjectUtils;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -44,12 +45,14 @@ public class ProductServiceMySQL implements ProductService {
 	@Override
 	public void update(String productId, ProductRequest productRequest) {
 		Product product = this.findById(productId);
+		var priceHtt = ObjectUtils.firstNonNull(productRequest.getPriceHtt(), product.getPriceHtt());
+		var vat = ObjectUtils.firstNonNull(productRequest.getVat(), product.getVat());
 		product.setName(ObjectUtils.firstNonNull(productRequest.getName(), productRequest.getName()));
-		product.setPrice(ObjectUtils.firstNonNull(productRequest.getPrice(), product.getPrice()));
-		product.setVat(ObjectUtils.firstNonNull(productRequest.getVat(), product.getVat()));
+		product.setPriceHtt(priceHtt);
+		product.setVat(vat);
 		product.setReference(ObjectUtils.firstNonNull(productRequest.getReference(), product.getReference()));
 		product.setStatus(ObjectUtils.firstNonNull(productRequest.getStatus(), product.getStatus()));
-		product.setPriceTTC(ObjectUtils.firstNonNull(productRequest.getPrice(), product.getPriceTTC()));
+		product.setPriceTtc(priceHtt.add(priceHtt.multiply(BigDecimal.valueOf(vat / 100))));
 		this.productRepository.save(product);
 	}
 
@@ -61,10 +64,13 @@ public class ProductServiceMySQL implements ProductService {
 
 	@Override
 	public void create(ProductRequest productRequest) {
+		var priceHtt = productRequest.getPriceHtt();
+		var vat = productRequest.getVat();
 		Product product = new Product();
 		product.setName(productRequest.getName());
 		product.setVat(productRequest.getVat());
-		product.setPrice(productRequest.getPrice());
+		product.setPriceHtt(productRequest.getPriceHtt());
+		product.setPriceTtc(priceHtt.add(priceHtt.multiply(BigDecimal.valueOf(vat / 100))));
 		product.setStatus(productRequest.getStatus());
 		product.setReference(productRequest.getReference());
 		product.setCreatedAt(LocalDateTime.now());

@@ -1,8 +1,6 @@
-package fr.selfmed.products.config;
+package fr.selfmed.products.security;
 
 import fr.selfmed.products.persistence.repositories.UserRepository;
-import fr.selfmed.products.services.auth.AuthService;
-import fr.selfmed.products.services.auth.JwtService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -12,13 +10,12 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Configuration
-public class AuthConfig {
-
+public class SecurityConfiguration {
 	private final UserRepository userRepository;
-	public AuthConfig(UserRepository userRepository) {
+
+	public SecurityConfiguration(UserRepository userRepository) {
 		this.userRepository = userRepository;
 	}
 
@@ -29,7 +26,7 @@ public class AuthConfig {
 	}
 
 	@Bean
-	BCryptPasswordEncoder passwordEncoder() {
+	public BCryptPasswordEncoder passwordEncoder() {
 		return new BCryptPasswordEncoder();
 	}
 
@@ -39,22 +36,12 @@ public class AuthConfig {
 	}
 
 	@Bean
-	JwtService jwtService() {
-		return new JwtService();
-	}
-
-	@Bean
-	AuthenticationProvider authenticationProvider() {
+	public AuthenticationProvider authenticationProvider() {
 		DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
 
 		authProvider.setUserDetailsService(userDetailsService());
 		authProvider.setPasswordEncoder(passwordEncoder());
 
 		return authProvider;
-	}
-
-	@Bean
-	AuthService authService(final UserRepository userRepository, AuthenticationManager authenticationManager, final PasswordEncoder passwordEncoder) {
-		return new AuthService(userRepository, authenticationManager, passwordEncoder);
 	}
 }
