@@ -4,6 +4,7 @@ import fr.selfmed.products.dto.auth.LoginDto;
 import fr.selfmed.products.dto.auth.LoginResponse;
 import fr.selfmed.products.dto.auth.RegisterDto;
 import fr.selfmed.products.persistence.models.User;
+import fr.selfmed.products.persistence.repositories.UserRepository;
 import fr.selfmed.products.security.JwtService;
 import fr.selfmed.products.services.auth.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -26,7 +27,6 @@ public class AuthController {
 	@PostMapping("/signup")
 	public ResponseEntity<User> register(@RequestBody RegisterDto registerUserDto) {
 		User registeredUser = authenticationService.signup(registerUserDto);
-
 		return ResponseEntity.ok(registeredUser);
 	}
 
